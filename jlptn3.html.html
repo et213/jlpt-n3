@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JLPT N3 直前対策マスターアプリ（全60問）</title>
+<style>
+  :root {
+    --primary: #2b5876;
+    --primary-light: #4e4376;
+    --accent: #e07a5f;
+    --bg: #f4f7f6;
+    --card: #ffffff;
+    --text: #2d3748;
+    --muted: #718096;
+    --correct: #2f855a;
+    --correct-bg: #e6fffa;
+    --wrong: #c53030;
+    --wrong-bg: #fff5f5;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 16px;
+  }
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 20px 24px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  header h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  header p { font-size: 0.9rem; opacity: 0.9; }
+
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+  }
+
+  /* Dashboard / Menu */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-box {
+    background: #edf2f7;
+    padding: 14px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .stat-num { font-size: 1.6rem; font-weight: bold; color: var(--primary); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); }
+
+  .mode-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .mode-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+  }
+  .mode-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .mode-btn.review-btn {
+    border-color: #feb2b2;
+    background: #fff5f5;
+  }
+  .mode-btn.review-btn:hover:not(:disabled) {
+    border-color: var(--wrong);
+  }
+  .mode-title { font-weight: bold; font-size: 1.05rem; color: var(--text); }
+  .mode-desc { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+  .badge {
+    background: var(--primary);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: bold;
+  }
+  .badge.red { background: var(--wrong); }
+
+  /* Quiz UI */
+  .progress-bar-wrap {
+    background: #e2e8f0;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .tag {
+    background: #e2e8f0;
+    color: #2d3748;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-weight: bold;
+  }
+  .tag.weak { background: #feebc8; color: #9c4221; }
+  .q-text {
+    font-size: 1.25rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+    line-height: 1.8;
+  }
+  .blank {
+    display: inline-block;
+    min-width: 70px;
+    border-bottom: 2px solid var(--primary);
+    text-align: center;
+    color: var(--primary);
+    padding: 0 6px;
+  }
+  .star-slot {
+    display: inline-block;
+    min-width: 45px;
+    border-bottom: 2px solid var(--accent);
+    text-align: center;
+    color: var(--accent);
+    font-weight: bold;
+    margin: 0 3px;
+  }
+
+  /* Multiple Choice */
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn {
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: white;
+    font-size: 1.05rem;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .choice-btn:hover:not(:disabled) { background: #f7fafc; border-color: var(--primary); }
+  .choice-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); font-weight: bold; }
+  .choice-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+  .choice-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #edf2f7;
+    font-size: 0.85rem;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  /* Reorder UI */
+  .reorder-slots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px dashed #cbd5e0;
+    margin-bottom: 16px;
+    font-size: 1.15rem;
+    font-weight: bold;
+  }
+  .slot-box {
+    min-width: 90px;
+    height: 42px;
+    border: 2px solid #cbd5e0;
+    border-radius: 8px;
+    background: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--primary);
+    transition: 0.15s;
+  }
+  .slot-box.star {
+    border-color: var(--accent);
+    background: #fffaf0;
+    position: relative;
+  }
+  .slot-box.star::after {
+    content: "★";
+    position: absolute;
+    top: -10px;
+    right: -6px;
+    background: var(--accent);
+    color: white;
+    font-size: 0.7rem;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .word-chip {
+    padding: 10px 16px;
+    background: #edf2f7;
+    border: 2px solid #cbd5e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .word-chip:hover:not(:disabled) { border-color: var(--primary); background: #e2e8f0; }
+  .word-chip:disabled { opacity: 0.35; cursor: default; }
+
+  .action-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: white; flex: 1; }
+  .btn-primary:hover:not(:disabled) { background: #1a365d; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .btn-secondary:hover { background: #cbd5e0; }
+
+  /* Explanation Box */
+  .explanation {
+    margin-top: 20px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    display: none;
+  }
+  .explanation.show { display: block; animation: fadeIn 0.25s; }
+  .explanation.is-correct { background: var(--correct-bg); border-left: 5px solid var(--correct); }
+  .explanation.is-wrong { background: var(--wrong-bg); border-left: 5px solid var(--wrong); }
+  .exp-header { font-weight: bold; font-size: 1.1rem; margin-bottom: 8px; }
+  .exp-ja { font-size: 0.95rem; margin-bottom: 6px; color: #1a202c; }
+  .exp-en { font-size: 0.9rem; color: #4a5568; }
+
+  .hidden { display: none !important; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .reset-link {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🍀 JLPT N3 直前総仕上げアプリ（全60問）</h1>
+    <p>これまでの宿題の弱点 ＋ N3試験の頻出ポイント（選択・★並び替え）</p>
+  </header>
+
+  <!-- HOME SCREEN -->
+  <div id="home-screen" class="card">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num" id="stat-total">60</div>
+        <div class="stat-label">全問題数 / Total</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-mastered" style="color: var(--correct);">0</div>
+        <div class="stat-label">正解済み / Mastered</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="stat-wrong" style="color: var(--wrong);">0</div>
+        <div class="stat-label">要復習 / To Review</div>
+      </div>
+    </div>
+
+    <button id="btn-review-wrong" class="mode-btn review-btn" onclick="startQuiz('wrong')">
+      <div>
+        <div class="mode-title">🔥 間違えた問題だけ復習する (Review Mistakes)</div>
+        <div class="mode-desc">正解するとリストから自動で消えます（繰り返し練習用）</div>
+      </div>
+      <span class="badge red" id="badge-wrong">0問</span>
+    </button>
+
+    <button class="mode-btn" onclick="startQuiz('lesson1')">
+      <div>
+        <div class="mode-title">📘 レッスン①：宿題の弱点徹底克服（30問）</div>
+        <div class="mode-desc">受身・使役・ように／ことに・条件（たら・ば・なら）・最中／とたん・接続詞</div>
+      </div>
+      <span class="badge">30問</span>
+    </button>
+
+    <button class="mode-btn" onclick="startQuiz('lesson2')">
+      <div>
+        <div class="mode-title">📙 レッスン②：N3試験頻出＆★並び替え実戦（30問）</div>
+        <div class="mode-desc">決まっている／限らない・わりに／くせに・敬語・試験の★並び替え問題</div>
+      </div>
+      <span class="badge">30問</span>
+    </button>
+
+    <button class="mode-btn" onclick="startQuiz('all')">
+      <div>
+        <div class="mode-title">🎯 全60問ランダム総復習 (All 60 Random)</div>
+        <div class="mode-desc">本番前の実力チェック！全範囲からランダム出題</div>
+      </div>
+      <span class="badge">60問</span>
+    </button>
+
+    <div style="text-align: right;">
+      <button class="reset-link" onclick="resetProgress()">学習履歴をリセットする (Reset Progress)</button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="card hidden">
+    <div class="q-meta">
+      <span id="q-counter">第 1 問 / 30 問</span>
+      <span id="q-category" class="tag">文法・選択</span>
+      <button class="btn btn-secondary" style="padding: 4px 12px; font-size: 0.85rem;" onclick="goHome()">メニューへ</button>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+    <div id="q-prompt" class="q-text"></div>
+
+    <!-- Choice Container -->
+    <div id="choice-area" class="choices"></div>
+
+    <!-- Reorder Container -->
+    <div id="reorder-area" class="hidden">
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 8px;">
+        下の言葉をタップして正しい順番に並べ替えてください（★に入る言葉が正解です）。<br>
+        Tap the words below to put them in the correct order (★ is the target slot).
+      </p>
+      <div id="reorder-slots" class="reorder-slots"></div>
+      <div id="word-bank" class="word-bank"></div>
+      <div class="action-row">
+        <button class="btn btn-secondary" onclick="clearReorder()">やり直す (Clear)</button>
+        <button id="btn-submit-reorder" class="btn btn-primary" onclick="submitReorder()" disabled>答え合わせ (Check Answer)</button>
+      </div>
+    </div>
+
+    <!-- Explanation -->
+    <div id="explanation-box" class="explanation">
+      <div id="exp-header" class="exp-header"></div>
+      <div id="exp-ja" class="exp-ja"></div>
+      <div id="exp-en" class="exp-en"></div>
+      <div class="action-row" style="margin-top: 16px;">
+        <button class="btn btn-primary" onclick="nextQuestion()">次の問題へ (Next) →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen" class="card hidden" style="text-align: center;">
+    <h2 style="margin-bottom: 10px; color: var(--primary);">🎉 おつかれさまでした！</h2>
+    <p id="result-score" style="font-size: 1.4rem; font-weight: bold; margin-bottom: 12px;"></p>
+    <p id="result-msg" style="color: var(--muted); margin-bottom: 24px;"></p>
+    <div class="action-row" style="justify-content: center;">
+      <button id="btn-result-retry" class="btn btn-primary" style="max-width: 260px;" onclick="startQuiz('wrong')">間違えた問題を復習する</button>
+      <button class="btn btn-secondary" onclick="goHome()">トップへ戻る</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ==========================================
+  // LESSON 1: 宿題の弱点徹底克服 (Q1 - Q30)
+  // ==========================================
+  {
+    id: 1, lesson: 1, type: "choice", cat: "受身・使役 (宿題復習)",
+    q: "（美術館の案内で）館内での写真撮影は禁止（　　　）います。",
+    choices: ["して", "させて", "されて", "なって"],
+    ans: 2,
+    ja: "ルールや規則を客観的に伝えるときは受身形「禁止されています」を使います。",
+    en: "Use the passive form '禁止されています' to state general rules or policies."
+  },
+  {
+    id: 2, lesson: 1, type: "choice", cat: "受身・使役 (宿題復習)",
+    q: "昨日、会社の飲み会に行かせて（　　　）、とても楽しかったです。",
+    choices: ["あげました", "もらいました", "くれました", "しました"],
+    ans: 1,
+    ja: "自分が許可を得て何かをさせてもらうときは「〜させてもらう」を使います。（11/20宿題の復習）",
+    en: "Use '〜させてもらう' when you are allowed to do something and feel grateful."
+  },
+  {
+    id: 3, lesson: 1, type: "choice", cat: "受身・使役 (宿題復習)",
+    q: "今日は体調が悪いので、少し早く帰らせて（　　　）ませんか。",
+    choices: ["くれ", "あげ", "いただけ", "され"],
+    ans: 2,
+    ja: "丁寧に許可を求めるときは「〜させていただけませんか」を使います。",
+    en: "'〜させていただけませんか' is a polite way to ask for permission ('Could you let me...?')."
+  },
+  {
+    id: 4, lesson: 1, type: "choice", cat: "受身・使役 (宿題復習)",
+    q: "満員電車の中で、隣の人に足を（　　　）痛かった。",
+    choices: ["ふんで", "ふませて", "ふまれて", "ふまされて"],
+    ans: 2,
+    ja: "迷惑や被害を受けたときは受身形「〜に…をふまれる」を使います。",
+    en: "Use the passive form 'ふまれて' for an action done to you that caused trouble or pain."
+  },
+  {
+    id: 5, lesson: 1, type: "choice", cat: "ように・ことに (宿題復習)",
+    q: "田中さんがさっき（　　　）ように、来週の授業はオンラインになります。",
+    choices: ["話したこと", "話している", "話す", "話した"],
+    ans: 3,
+    ja: "「さっき（過去）」言った内容と同じだと言うときは「話したように」を使います。（5/27宿題の復習）",
+    en: "Use past tense '話したように' to refer to what someone said earlier ('As Tanaka-san said...')."
+  },
+  {
+    id: 6, lesson: 1, type: "choice", cat: "ように・ことに (宿題復習)",
+    q: "健康のために、毎日寝る前にストレッチを（　　　）しています。",
+    choices: ["することに", "するように", "ことにして", "ようにして"],
+    ans: 0,
+    ja: "自分の意志で決めた習慣・ルールには「〜ことにしている」を使います。（11/17宿題の復習）",
+    en: "Use '〜ことにしている' for a personal habit or rule you decided to follow."
+  },
+  {
+    id: 7, lesson: 1, type: "choice", cat: "ように・ことに (宿題復習)",
+    q: "風邪をひかない（　　　）、毎日うがいと手洗いをしています。",
+    choices: ["ことに", "ように", "ために", "はずで"],
+    ans: 1,
+    ja: "ない形＋「ように」で「〜しないという目的で（so that I don't...）」を表します。",
+    en: "Negative verb + 'ように' means 'so that (something negative) does not happen.'"
+  },
+  {
+    id: 8, lesson: 1, type: "choice", cat: "ように・ことに (宿題復習)",
+    q: "来月から新しいシステムを使う（　　　）なりました。",
+    choices: ["ように", "ことに", "ものに", "ところに"],
+    ans: 1,
+    ja: "会社や周りの決定を表すときは「〜ことになった」を使います。（11/17宿題の復習）",
+    en: "Use '〜ことになった' when a decision has been made by an organization or circumstances."
+  },
+  {
+    id: 9, lesson: 1, type: "choice", cat: "条件: たら・ば・なら (宿題復習)",
+    q: "（友達にアドバイス）パソコンを買う（　　　）、このメーカーが一番いいですよ。",
+    choices: ["とたん", "最中に", "なら", "ば"],
+    ans: 2,
+    ja: "相手の話題を受けてアドバイスや提案をするときは「〜なら」を使います。（11/20宿題の復習）",
+    en: "Use '〜なら' to give advice or recommendations based on the listener's topic ('If you're going to buy...')."
+  },
+  {
+    id: 10, lesson: 1, type: "choice", cat: "条件: たら・ば・なら (宿題復習)",
+    q: "もっと早く家を出て（　　　）、始発の電車に乗れたのに。",
+    choices: ["いれば", "いたら", "いるなら", "いると"],
+    ans: 0,
+    ja: "「〜ば〜のに」で過去の事実と反対の仮定・後悔を表します。（11/17宿題の復習）",
+    en: "'〜ば〜のに' expresses regret about a past situation ('If only I had left earlier...')."
+  },
+  {
+    id: 11, lesson: 1, type: "choice", cat: "最中に・とたんに (宿題復習)",
+    q: "昨日の夜、料理をしている（　　　）電話がかかってきたので、魚を焦がしてしまった。",
+    choices: ["とたんに", "最中に", "なら", "ばかりに"],
+    ans: 1,
+    ja: "動作の途中で何かが起きたときは「〜ている最中に」を使います。（11/20宿題の復習）",
+    en: "Use '〜ている最中に' when something interrupts an action in the middle of happening."
+  },
+  {
+    id: 12, lesson: 1, type: "choice", cat: "最中に・とたんに (宿題復習)",
+    q: "立ち上がった（　　　）、めまいがして倒れそうになった。",
+    choices: ["最中に", "とたんに", "うちに", "ながら"],
+    ans: 1,
+    ja: "「た形＋とたんに」で「〜したすぐその瞬間に」という変化を表します。",
+    en: "Past tense + 'とたんに' means 'the instant / the moment (something happened).'"
+  },
+  {
+    id: 13, lesson: 1, type: "choice", cat: "〜ておく・〜てしまう (宿題復習)",
+    q: "（メモを見て）あ、電気を消すのを忘れちゃった！出かける前に（　　　）のに。",
+    choices: ["消しといた", "消してあった", "消していた", "消すつもりだった"],
+    ans: 3,
+    ja: "「〜つもりだったのに」で「〜する予定だったのに（できなかった）」を表します。ちなみに「〜ておく」の縮約形は「〜とく」です。（6/10宿題の復習）",
+    en: "'〜つもりだったのに' means 'I intended to..., but (forgot/couldn't).' Note: '〜とく' is casual for '〜ておく'."
+  },
+  {
+    id: 14, lesson: 1, type: "choice", cat: "〜ておく・〜てしまう (宿題復習)",
+    q: "明日会議で使う資料は、もう机の上に並べて（　　　）。",
+    choices: ["おきました", "しまいました", "きました", "みました"],
+    ans: 0,
+    ja: "次の日の準備として前もってしておくことは「〜ておく」を使います。",
+    en: "Use '〜ておく' for doing something in advance as preparation."
+  },
+  {
+    id: 15, lesson: 1, type: "choice", cat: "っぽい・らしい (宿題復習)",
+    q: "今日は４月らしい、暖かくて気持ちのいい天気ですね。でもこのスープは少し（　　　）ですね。",
+    choices: ["水らしい", "水っぽい", "水みたい", "水のようだ"],
+    ans: 1,
+    ja: "「水っぽい」は「水分が多くて味が薄い（ネガティブな印象）」を表します。「〜らしい」は本来の良さを褒めるときに使います。（6/10宿題の復習）",
+    en: "'水っぽい' means 'watery / bland' (negative nuance), whereas '〜らしい' praises typical positive qualities."
+  },
+  {
+    id: 16, lesson: 1, type: "choice", cat: "さえ・こそ・ばかり (宿題復習)",
+    q: "熱が高くて、昨日は水（　　　）飲めませんでした。",
+    choices: ["こそ", "さえ", "ばかり", "しか"],
+    ans: 1,
+    ja: "「〜さえ」は「一番基本的な水でさえ（even water）」という極端な例を表します。（宿題の復習）",
+    en: "'〜さえ' means 'even' for a minimum or extreme example ('couldn't even drink water')."
+  },
+  {
+    id: 17, lesson: 1, type: "choice", cat: "さえ・こそ・ばかり (宿題復習)",
+    q: "毎日一生懸命練習しているあなた（　　　）、次の試合で優勝できると思います。",
+    choices: ["さえ", "しか", "こそ", "ばかり"],
+    ans: 2,
+    ja: "「〜こそ」は「他の誰でもなく、まさにあなたが（you are the very one）」と強調します。",
+    en: "'〜こそ' emphasizes 'you specifically / you are the very one who...'"
+  },
+  {
+    id: 18, lesson: 1, type: "choice", cat: "さえ・こそ・ばかり (宿題復習)",
+    q: "弟は休みの日になると、部屋でゲーム（　　　）いる。",
+    choices: ["するばかり", "してばかり", "したばかり", "しようばかり"],
+    ans: 1,
+    ja: "「て形＋ばかりいる」で「いつも同じことばかりしている」という不満を表します。",
+    en: "Te-form + 'ばかりいる' means 'doing nothing but... (all the time).'"
+  },
+  {
+    id: 19, lesson: 1, type: "choice", cat: "接続詞 (11/25宿題復習)",
+    q: "最近、山に木の実が少なくなった。（　　　）、動物たちが食べ物を求めて畑に下りてくるようになった。",
+    choices: ["それでも", "そのために", "そのうえ", "しかし"],
+    ans: 1,
+    ja: "前の文が原因で、後ろの文の結果になったときは「そのために（そのため）」を使います。（11/25宿題の復習）",
+    en: "'そのために' means 'for that reason / therefore', connecting a cause to its result."
+  },
+  {
+    id: 20, lesson: 1, type: "choice", cat: "接続詞 (11/25宿題復習)",
+    q: "この計画に賛成する人が多い。（　　　）、予算が足りないので実現は難しいだろう。",
+    choices: ["なぜならば", "つまり", "そのために", "ただし"],
+    ans: 3,
+    ja: "前の文に条件や例外・問題点を付け加えるときは「ただし（however / provided that）」を使います。",
+    en: "'ただし' introduces an exception, condition, or caveat ('however / that said')."
+  },
+  {
+    id: 21, lesson: 1, type: "choice", cat: "語彙・漢字 (宿題復習)",
+    q: "彼女はとても（　　　）話し方をするので、育ちが良さそうに見える。",
+    choices: ["粗末な", "上品な", "懐かしい", "幸運な"],
+    ans: 1,
+    ja: "「上品（じょうひん）」はマナーや話し方が洗練されている様子です。（1/20宿題の復習）",
+    en: "'上品 (じょうひん)' means refined, elegant, or well-mannered."
+  },
+  {
+    id: 22, lesson: 1, type: "choice", cat: "語彙・漢字 (宿題復習)",
+    q: "昨日の夜は冷たいものを食べすぎたせいで、（　　　）がして眠れなかった。",
+    choices: ["頭痛", "腹痛", "時差ボケ", "最終"],
+    ans: 1,
+    ja: "お腹が痛いことは「腹痛（ふくつう）」と言います。（10/30メモの復習）",
+    en: "'腹痛 (ふくつう)' means stomachache."
+  },
+  {
+    id: 23, lesson: 1, type: "choice", cat: "語彙・漢字 (宿題復習)",
+    q: "家の（　　　）は白くてきれいだが、裏側は少し汚れている。",
+    choices: ["外側", "内側", "計測", "方角"],
+    ans: 0,
+    ja: "「側（がわ）」は「〜のサイド（side）」を表します。外側（そとがわ）・内側（うちがわ）。（8/22メモの復習）",
+    en: "'外側 (そとがわ)' means the outside, and '内側 (うちがわ)' means the inside."
+  },
+  {
+    id: 24, lesson: 1, type: "choice", cat: "語彙・漢字 (宿題復習)",
+    q: "ボウルに牛乳と小麦粉を入れて、よく（　　　）ください。",
+    choices: ["交ざって", "混ぜて", "測って", "訳して"],
+    ans: 1,
+    ja: "「〜を混ぜる（まぜる）」は他動詞、「〜が交ざる（まざる）」は自動詞です。（8/23メモの復習）",
+    en: "'混ぜる (まぜる)' is transitive ('to mix something'), while '交ざる' is intransitive."
+  },
+  {
+    id: 25, lesson: 1, type: "choice", cat: "文末表現 (11/25宿題復習)",
+    q: "A「すみません、明日の集合時間は何時でした（　　　）？」 B「9時ですよ。」",
+    choices: ["っけ", "ことだ", "わけだ", "ものだ"],
+    ans: 0,
+    ja: "一度聞いたことや知っていたことを思い出そうとするときは「〜でしたっけ」を使います。（11/25宿題の復習）",
+    en: "'〜っけ' is used when trying to recall something you once knew or heard ('What time was it again?')."
+  },
+  {
+    id: 26, lesson: 1, type: "reorder", cat: "★並び替え (宿題復習)",
+    prefix: "朝早く起きて",
+    suffix: "しまった。",
+    words: ["作っておいた", "お弁当を", "家に", "忘れてきて"],
+    starIndex: 2, // 0,1,[2],3 -> 作っておいた / お弁当を / [家に] / 忘れてきて
+    ja: "「作っておいた（準備）＋お弁当を＋家に＋忘れてきて＋しまった」の順になります。（5/12宿題の復習）",
+    en: "Order: 作っておいた (prepared) + お弁当を (lunchbox) + [家に] (at home) + 忘れてきて (left behind) + しまった."
+  },
+  {
+    id: 27, lesson: 1, type: "reorder", cat: "★並び替え (宿題復習)",
+    prefix: "この子は大人みたいな話し方をして、",
+    suffix: "。",
+    words: ["まったく", "子ども", "らしく", "ない"],
+    starIndex: 1, // まったく / [子ども] / らしく / ない
+    ja: "「まったく＋子ども＋らしく＋ない（not childlike at all）」の順になります。（6/10宿題の復習）",
+    en: "Order: まったく (at all) + [子ども] (child) + らしく (like) + ない (not)."
+  },
+  {
+    id: 28, lesson: 1, type: "reorder", cat: "★並び替え (宿題復習)",
+    prefix: "日本語は",
+    suffix: "なります。",
+    words: ["勉強すれば", "するほど", "もっと", "おもしろく"],
+    starIndex: 2, // 勉強すれば / するほど / [もっと] / おもしろく
+    ja: "「〜ば〜ほど（the more... the more...）」の文型です。（11/17宿題の復習）",
+    en: "Pattern '〜ば〜ほど': 勉強すれば + するほど + [もっと] + おもしろく + なります."
+  },
+  {
+    id: 29, lesson: 1, type: "reorder", cat: "★並び替え (宿題復習)",
+    prefix: "母に「夜遅くに一人で",
+    suffix: "」と注意された。",
+    words: ["出かける", "な", "という", "ことを"],
+    starIndex: 1, // 出かける / [な] / という / ことを
+    ja: "「辞書形＋な（Don't!）」＋「ということを注意された」の形です。（5/27宿題の復習）",
+    en: "Order: 出かける (go out) + [な] (don't) + という + ことを (that...)."
+  },
+  {
+    id: 30, lesson: 1, type: "reorder", cat: "★並び替え (宿題復習)",
+    prefix: "彼女は",
+    suffix: "働いています。",
+    words: ["日本語教師", "としての", "経験を", "生かして"],
+    starIndex: 2, // 日本語教師 / としての / [経験を] / 生かして
+    ja: "「〜としての＋名詞（experience as a Japanese teacher）」のつながりがポイントです。（11/17宿題の復習）",
+    en: "'〜としての' connects to a noun: 日本語教師 + としての + [経験を] + 生かして."
+  },
+
+  // ==========================================
+  // LESSON 2: N3試験頻出＆★並び替え実戦 (Q31 - Q60)
+  // ==========================================
+  {
+    id: 31, lesson: 2, type: "choice", cat: "頻出文法: 決まっている・限らない",
+    q: "高いレストランの料理が、必ずしもおいしい（　　　）。",
+    choices: ["に決まっている", "とは限らない", "に違いない", "はずだ"],
+    ans: 1,
+    ja: "「必ずしも〜とは限らない」は「100%そうだとは言えない（例外もある）」を表すN3超頻出セットです。",
+    en: "'必ずしも〜とは限らない' means 'not necessarily' (there are exceptions)."
+  },
+  {
+    id: 32, lesson: 2, type: "choice", cat: "頻出文法: 決まっている・限らない",
+    q: "こんな真冬に半袖で外に出たら、風邪をひく（　　　）よ。",
+    choices: ["とは限らない", "に決まっている", "わけがない", "ことはない"],
+    ans: 1,
+    ja: "「〜に決まっている」は「絶対に〜だ（100%そうなる）」という強い確信を表します。",
+    en: "'〜に決まっている' expresses strong certainty ('It's bound to / definitely will...')."
+  },
+  {
+    id: 33, lesson: 2, type: "choice", cat: "頻出文法: わりに・くせに",
+    q: "彼はまだ日本に来て半年（　　　）、敬語がとても上手だ。",
+    choices: ["のくせに", "のわりに", "のおかげで", "のせいで"],
+    ans: 1,
+    ja: "「〜のわりに」は基準から考えて予想外（プラスの評価にも使える）を表します。（11/25宿題の復習）",
+    en: "'〜のわりに' means 'considering / for...' and can be used for positive surprises."
+  },
+  {
+    id: 34, lesson: 2, type: "choice", cat: "頻出文法: わりに・くせに",
+    q: "弟は自分では何もしない（　　　）、人の失敗ばかり批判する。",
+    choices: ["のわりに", "くせに", "おかげで", "ために"],
+    ans: 1,
+    ja: "「〜くせに」は相手を非難・批判する気持ち（「〜なのに！」）を表します。（11/25宿題の復習）",
+    en: "'〜くせに' means 'even though / despite' with a critical or annoyed tone."
+  },
+  {
+    id: 35, lesson: 2, type: "choice", cat: "頻出文法: ほど〜ことはない",
+    q: "試験に合格したとき（　　　）うれしいことはありません。",
+    choices: ["ほど", "くらい", "だけ", "ばかり"],
+    ans: 0,
+    ja: "「〜ほど〜ことはない」で「〜以上に〜なことはない（一番〜だ）」という最上級を表します。（11/25宿題の復習）",
+    en: "'〜ほど〜ことはない' expresses the superlative ('Nothing is happier than...')."
+  },
+  {
+    id: 36, lesson: 2, type: "choice", cat: "頻出文法: うちに",
+    q: "料理が冷めない（　　　）、早く食べてくださいね。",
+    choices: ["とたんに", "最中に", "うちに", "ながら"],
+    ans: 2,
+    ja: "「〜ないうちに」で「状態が変わる前に（while it's still hot / before it gets cold）」を表します。",
+    en: "'〜ないうちに' means 'before (a state changes)' ('while it hasn't cooled down yet')."
+  },
+  {
+    id: 37, lesson: 2, type: "choice", cat: "頻出文法: ばかりでなく",
+    q: "このアプリは文法（　　　）、漢字や語彙も楽しく復習できます。",
+    choices: ["しか", "ばかりでなく", "こそ", "さえ"],
+    ans: 1,
+    ja: "「AばかりでなくBも」は「AだけでなくBも（not only A, but also B）」を表す頻出表現です。",
+    en: "'〜ばかりでなく〜も' means 'not only A, but also B'."
+  },
+  {
+    id: 38, lesson: 2, type: "choice", cat: "頻出文法: に対して・にとって・によって",
+    q: "留学生（　　　）、日本の敬語はとても難しいものです。",
+    choices: ["に対して", "にとって", "によって", "として"],
+    ans: 1,
+    ja: "「〜にとって」は「〜の立場から見ると（for / from the perspective of）」を表します。（11/17宿題の復習）",
+    en: "'〜にとって' means 'for / from the standpoint of' (followed by an evaluation like 'difficult')."
+  },
+  {
+    id: 39, lesson: 2, type: "choice", cat: "頻出文法: に対して・にとって・によって",
+    q: "国や文化（　　　）、あいさつの仕方はさまざまです。",
+    choices: ["にとって", "に対して", "によって", "について"],
+    ans: 2,
+    ja: "「〜によって」は「〜が違うと結果も違う（depending on...）」を表します。",
+    en: "'〜によって' means 'depending on' when followed by variety ('さまざま / 違う')."
+  },
+  {
+    id: 40, lesson: 2, type: "choice", cat: "頻出文法: に対して・にとって・によって",
+    q: "店員はお客さん（　　　）、いつも丁寧な言葉を使わなければならない。",
+    choices: ["によって", "に対して", "にとって", "おかげで"],
+    ans: 1,
+    ja: "「〜に対して」は動作や態度が向かう相手（toward / to）を表します。",
+    en: "'〜に対して' indicates the target toward whom an action or attitude is directed."
+  },
+  {
+    id: 41, lesson: 2, type: "choice", cat: "頻出文法: かけ・たて・きり",
+    q: "テーブルの上に（　　　）のコーヒーが置いてある。",
+    choices: ["飲みたて", "飲みかけ", "飲みきり", "飲みすぎ"],
+    ans: 1,
+    ja: "「ます形＋かけ」は「途中で終わっている（half-drunk / unfinished）」を表します。（第5週復習）",
+    en: "Masu-stem + 'かけ' means 'half-done / unfinished' ('half-drunk coffee')."
+  },
+  {
+    id: 42, lesson: 2, type: "choice", cat: "頻出文法: かけ・たて・きり",
+    q: "このパン屋さんのパンは、いつも（　　　）でとてもおいしい。",
+    choices: ["焼きかけ", "焼きたて", "焼ききり", "焼きがち"],
+    ans: 1,
+    ja: "「ます形＋たて」は「〜したばかり（freshly baked）」を表します。",
+    en: "Masu-stem + 'たて' means 'freshly done / just made' ('freshly baked')."
+  },
+  {
+    id: 43, lesson: 2, type: "choice", cat: "頻出文法: 敬語 (尊敬・謙譲)",
+    q: "（受付で）社長はただいま席を（　　　）おります。少々お待ちください。",
+    choices: ["はずされて", "はずして", "おはずしになって", "はずさせられて"],
+    ans: 1,
+    ja: "自分の会社の人のことを社外の人に話すときは謙譲語「〜ております」を使います。",
+    en: "Use humble form '〜ております' when speaking about someone in your own company to an outsider."
+  },
+  {
+    id: 44, lesson: 2, type: "choice", cat: "頻出文法: 敬語 (尊敬・謙譲)",
+    q: "部長、この資料はもう（　　　）か。",
+    choices: ["拝見しました", "ご覧になりました", "お目にかかりました", "伺いました"],
+    ans: 1,
+    ja: "「見る」の尊敬語は「ご覧になる」です。「拝見する」は謙譲語なので部長には使いません。",
+    en: "'ご覧になる' is the honorific form of 'to see'. ('拝見する' is humble and used for yourself.)"
+  },
+  {
+    id: 45, lesson: 2, type: "choice", cat: "頻出文法: 敬語 (尊敬・謙譲)",
+    q: "先生のお宅へ（　　　）とき、お土産に和菓子を持っていきました。",
+    choices: ["いらっしゃった", "うかがった", "おっしゃった", "なさった"],
+    ans: 1,
+    ja: "「行く・訪問する」の謙譲語は「うかがう」です。",
+    en: "'うかがう' is the humble form of 'to visit / go to someone's place'."
+  },
+  {
+    id: 46, lesson: 2, type: "choice", cat: "頻出文法: 〜おかげで・〜せいで",
+    q: "先生が熱心に教えてくださった（　　　）、N3に合格できました。",
+    choices: ["せいで", "おかげで", "くせに", "ために"],
+    ans: 1,
+    ja: "感謝したい良い結果の原因には「〜おかげで」を使います。（11/3メモの復習）",
+    en: "Use '〜おかげで' ('thanks to') when expressing gratitude for a positive outcome."
+  },
+  {
+    id: 47, lesson: 2, type: "choice", cat: "頻出文法: 〜ずにはいられない・〜ずに",
+    q: "急いでいたので、朝ごはんを食べ（　　　）家を出た。",
+    choices: ["ずに", "なくて", "ないでいて", "ずは"],
+    ans: 0,
+    ja: "「ない形（ぬ）＋ずに」は「〜しないで（without doing...）」の少し硬い表現です。（8/21メモの復習）",
+    en: "'〜ずに' means 'without doing...' (slightly more formal than '〜ないで')."
+  },
+  {
+    id: 48, lesson: 2, type: "choice", cat: "頻出文法: 〜ということだ",
+    q: "天気予報によると、明日の午後は強い風が吹く（　　　）。",
+    choices: ["ということだ", "というものだ", "ということだっけ", "に決まっている"],
+    ans: 0,
+    ja: "「〜によると、〜ということだ」は伝聞（I heard that... / According to...）を表すN3重要文型です。（11/25宿題の復習）",
+    en: "'〜によると、〜ということだ' reports information from a source ('According to..., it is said that...')."
+  },
+  {
+    id: 49, lesson: 2, type: "choice", cat: "頻出文法: 〜べきだ・〜ことだ",
+    q: "日本語を早く上達させたいなら、毎日少しでも日本語を話す（　　　）。",
+    choices: ["ことだ", "わけだ", "はずだ", "ものだ"],
+    ans: 0,
+    ja: "「〜ことだ」は「〜するのが一番いい（アドバイス）」を表します。（11/25宿題の復習）",
+    en: "'〜ことだ' is used to give advice ('The best thing to do is...')."
+  },
+  {
+    id: 50, lesson: 2, type: "choice", cat: "頻出文法: 〜わけだ",
+    q: "彼は10年も日本に住んでいる。だから日本語がペラペラな（　　　）。",
+    choices: ["わけだ", "ことだ", "つもりだ", "ところだ"],
+    ans: 0,
+    ja: "「〜わけだ」は理由を聞いて納得したとき（No wonder / That's why...）に使います。（11/17宿題の復習）",
+    en: "'〜わけだ' means 'No wonder / That explains why...' based on logical reasoning."
+  },
+  {
+    id: 51, lesson: 2, type: "reorder", cat: "★並び替え (N3頻出)",
+    prefix: "ここで",
+    suffix: "輸出されています。",
+    words: ["作られた", "車は", "多くの", "国に"],
+    starIndex: 2, // 作られた / 車は / [多くの] / 国に
+    ja: "「作られた＋車は＋多くの＋国に＋輸出されています」の順になります。（6/10宿題の復習）",
+    en: "Order: 作られた (made) + 車は (cars) + [多くの] (many) + 国に (to countries) + 輸出されています."
+  },
+  {
+    id: 52, lesson: 2, type: "reorder", cat: "★並び替え (N3頻出)",
+    prefix: "彼女はクラスの誰とでも話せるようになってから、",
+    suffix: "。",
+    words: ["前より", "ずっと", "明るく", "なったみたいだ"],
+    starIndex: 2, // 前より / ずっと / [明るく] / なったみたいだ
+    ja: "「前より＋ずっと＋明るく＋なったみたいだ（seems to have become much brighter）」の順です。（6/10宿題の復習）",
+    en: "Order: 前より (than before) + ずっと (much) + [明るく] (brighter) + なったみたいだ (seems to have become)."
+  },
+  {
+    id: 53, lesson: 2, type: "reorder", cat: "★並び替え (N3頻出)",
+    prefix: "忘れちゃうといけないから",
+    suffix: "なくしちゃった。",
+    words: ["メモしといた", "のに", "その", "メモを"],
+    starIndex: 1, // メモしといた / [のに] / その / メモを
+    ja: "「メモしといた（〜ておいた）＋のに（even though）＋その＋メモを＋なくしちゃった」の順です。（6/10宿題の復習）",
+    en: "Order: メモしといた (wrote down) + [のに] (even though) + その (that) + メモを (note) + なくしちゃった."
+  },
+  {
+    id: 54, lesson: 2, type: "reorder", cat: "★並び替え (N3頻出)",
+    prefix: "彼は",
+    suffix: "最後まで仕事を続けた。",
+    words: ["とても", "体が", "疲れている", "にもかかわらず"],
+    starIndex: 2, // とても / 体が / [疲れている] / にもかかわらず
+    ja: "「とても＋体が＋疲れている＋にもかかわらず（despite being very tired）」の順です。（11/17宿題の復習）",
+    en: "Order: とても (very) + 体が (body) + [疲れている] (tired) + にもかかわらず (despite)."
+  },
+  {
+    id: 55, lesson: 2, type: "reorder", cat: "★並び替え (N3頻出)",
+    prefix: "私は健康のために、毎朝",
+    suffix: "。",
+    words: ["30分", "歩く", "ことに", "しています"],
+    starIndex: 2, // 30分 / 歩く / [ことに] / しています
+    ja: "「30分＋歩く＋ことに＋しています（make it a rule to walk 30 mins）」の順です。（11/17宿題の復習）",
+    en: "Order: 30分 (30 mins) + 歩く (walk) + [ことに] + しています (make it a rule to)."
+  },
+  {
+    id: 56, lesson: 2, type: "reorder", cat: "★並び替え (N3頻出)",
+    prefix: "夕方、",
+    suffix: "ので、急いで家に帰った。",
+    words: ["外に", "出た", "とたんに", "雨が降り始めた"],
+    starIndex: 2, // 外に / 出た / [とたんに] / 雨が降り始めた
+    ja: "「外に＋出た＋とたんに＋雨が降り始めた（the moment I stepped outside, it started raining）」の順です。（11/20宿題の復習）",
+    en: "Order: 外に (outside) + 出た (stepped) + [とたんに] (the moment) + 雨が降り始めた (it started raining)."
+  },
+  {
+    id: 57, lesson: 2, type: "reorder", cat: "★並び替え (N3頻出)",
+    prefix: "先生に「宿題が",
+    suffix: "」と言われた。",
+    words: ["終わったら", "遊んでも", "いい", "ですよ"],
+    starIndex: 1, // 終わったら / [遊んでも] / いい / ですよ
+    ja: "「終わったら＋遊んでも＋いい＋ですよ」の順です。（11/20宿題の復習）",
+    en: "Order: 終わったら (when finished) + [遊んでも] (play) + いい (may) + ですよ."
+  },
+  {
+    id: 58, lesson: 2, type: "reorder", cat: "★並び替え (N3頻出)",
+    prefix: "この薬は",
+    suffix: "とは限らない。",
+    words: ["すべての", "人に", "効果が", "ある"],
+    starIndex: 2, // すべての / 人に / [効果が] / ある
+    ja: "「すべての＋人に＋効果が＋ある＋とは限らない（not necessarily effective for everyone）」の順です。（第5週復習）",
+    en: "Order: すべての (all) + 人に (for people) + [効果が] (effect) + ある (has) + とは限らない (not necessarily)."
+  },
+  {
+    id: 59, lesson: 2, type: "reorder", cat: "★並び替え (N3頻出)",
+    prefix: "娘は甘いものが大好きで、",
+    suffix: "食べてしまった。",
+    words: ["あめ", "ばかりでなく", "チョコ", "まで"],
+    starIndex: 1, // あめ / [ばかりでなく] / チョコ / まで
+    ja: "「あめ＋ばかりでなく＋チョコ＋まで（not only candy, but even chocolate）」の順です。（11/3メモの復習）",
+    en: "Order: あめ (candy) + [ばかりでなく] (not only) + チョコ (chocolate) + まで (even)."
+  },
+  {
+    id: 60, lesson: 2, type: "reorder", cat: "★並び替え (N3頻出)",
+    prefix: "日本へ行くなら、",
+    suffix: "おすすめです。",
+    words: ["春か", "秋に", "行く", "のが"],
+    starIndex: 2, // 春か / 秋に / [行く] / のが
+    ja: "「春か＋秋に＋行く＋のが＋おすすめです（going in spring or autumn is recommended）」の順です。",
+    en: "Order: 春か (spring or) + 秋に (in autumn) + [行く] (going) + のが (subject marker) + おすすめです."
+  }
+];
+
+// State management with localStorage
+const STORAGE_KEY = "jlpt_n3_lesson_progress_v1";
+let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":[],"wrong":[]}');
+
+let currentQueue = [];
+let currentIndex = 0;
+let sessionCorrect = 0;
+let currentMode = "all";
+let reorderSelection = []; // stores indices into currentQuestion.words
+
+function saveProgress() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  updateHomeStats();
+}
+
+function updateHomeStats() {
+  const masteredCount = progress.mastered.length;
+  const wrongCount = progress.wrong.length;
+  document.getElementById("stat-mastered").textContent = masteredCount;
+  document.getElementById("stat-wrong").textContent = wrongCount;
+  document.getElementById("badge-wrong").textContent = wrongCount + "問";
+  document.getElementById("btn-review-wrong").disabled = (wrongCount === 0);
+}
+
+function resetProgress() {
+  if (confirm("学習履歴（正解済み・間違いリスト）をすべてリセットしますか？")) {
+    progress = { mastered: [], wrong: [] };
+    saveProgress();
+  }
+}
+
+function goHome() {
+  document.getElementById("quiz-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("home-screen").classList.remove("hidden");
+  updateHomeStats();
+}
+
+function startQuiz(mode) {
+  currentMode = mode;
+  if (mode === "lesson1") {
+    currentQueue = QUESTIONS.filter(q => q.lesson === 1);
+  } else if (mode === "lesson2") {
+    currentQueue = QUESTIONS.filter(q => q.lesson === 2);
+  } else if (mode === "wrong") {
+    currentQueue = QUESTIONS.filter(q => progress.wrong.includes(q.id));
+  } else {
+    currentQueue = [...QUESTIONS].sort(() => Math.random() - 0.5);
+  }
+
+  if (currentQueue.length === 0) {
+    alert("対象の問題がありません！");
+    return;
+  }
+
+  currentIndex = 0;
+  sessionCorrect = 0;
+  document.getElementById("home-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("quiz-screen").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = currentQueue[currentIndex];
+  const total = currentQueue.length;
+
+  document.getElementById("q-counter").textContent = `第 ${currentIndex + 1} 問 / ${total} 問`;
+  const catEl = document.getElementById("q-category");
+  catEl.textContent = q.cat;
+  catEl.className = q.cat.includes("宿題") ? "tag weak" : "tag";
+
+  document.getElementById("progress-bar").style.width = `${(currentIndex / total) * 100}%`;
+
+  const expBox = document.getElementById("explanation-box");
+  expBox.className = "explanation";
+
+  const choiceArea = document.getElementById("choice-area");
+  const reorderArea = document.getElementById("reorder-area");
+
+  if (q.type === "choice") {
+    choiceArea.classList.remove("hidden");
+    reorderArea.classList.add("hidden");
+
+    document.getElementById("q-prompt").innerHTML = q.q.replace("（　　　）", '<span class="blank">？</span>');
+    choiceArea.innerHTML = "";
+    q.choices.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${c}</span>`;
+      btn.onclick = () => handleChoice(idx, btn);
+      choiceArea.appendChild(btn);
+    });
+  } else {
+    choiceArea.classList.add("hidden");
+    reorderArea.classList.remove("hidden");
+
+    document.getElementById("q-prompt").innerHTML =
+      `${q.prefix} <span class="star-slot">＿</span> <span class="star-slot">＿</span> <span class="star-slot">★</span> <span class="star-slot">＿</span> ${q.suffix}`;
+
+    reorderSelection = [];
+    renderReorderUI(q);
+  }
+}
+
+function handleChoice(selectedIdx, btnEl) {
+  const q = currentQueue[currentIndex];
+  const buttons = document.querySelectorAll(".choice-btn");
+  buttons.forEach(b => b.disabled = true);
+
+  const isCorrect = (selectedIdx === q.ans);
+  if (isCorrect) {
+    btnEl.classList.add("correct");
+  } else {
+    btnEl.classList.add("wrong");
+    buttons[q.ans].classList.add("correct");
+  }
+
+  recordResult(q.id, isCorrect);
+  showExplanation(q, isCorrect);
+}
+
+function renderReorderUI(q) {
+  const slotsEl = document.getElementById("reorder-slots");
+  const bankEl = document.getElementById("word-bank");
+  const submitBtn = document.getElementById("btn-submit-reorder");
+
+  slotsEl.innerHTML = `<span>${q.prefix}</span>`;
+  for (let i = 0; i < 4; i++) {
+    const slot = document.createElement("div");
+    slot.className = "slot-box" + (i === q.starIndex ? " star" : "");
+    if (reorderSelection[i] !== undefined) {
+      slot.textContent = q.words[reorderSelection[i]];
+      slot.onclick = () => {
+        reorderSelection.splice(i, 1);
+        renderReorderUI(q);
+      };
+    } else {
+      slot.textContent = (i === q.starIndex) ? "★" : (i + 1);
+    }
+    slotsEl.appendChild(slot);
+  }
+  const suf = document.createElement("span");
+  suf.textContent = q.suffix;
+  slotsEl.appendChild(suf);
+
+  bankEl.innerHTML = "";
+  q.words.forEach((w, idx) => {
+    const chip = document.createElement("button");
+    chip.className = "word-chip";
+    chip.textContent = w;
+    chip.disabled = reorderSelection.includes(idx);
+    chip.onclick = () => {
+      if (reorderSelection.length < 4) {
+        reorderSelection.push(idx);
+        renderReorderUI(q);
+      }
+    };
+    bankEl.appendChild(chip);
+  });
+
+  submitBtn.disabled = (reorderSelection.length < 4);
+}
+
+function clearReorder() {
+  const q = currentQueue[currentIndex];
+  reorderSelection = [];
+  renderReorderUI(q);
+}
+
+function submitReorder() {
+  const q = currentQueue[currentIndex];
+  const isCorrect = reorderSelection.every((val, idx) => val === idx);
+
+  document.querySelectorAll(".word-chip").forEach(c => c.disabled = true);
+  document.getElementById("btn-submit-reorder").disabled = true;
+
+  // Fill correct order visually if wrong
+  if (!isCorrect) {
+    reorderSelection = [0, 1, 2, 3];
+    renderReorderUI(q);
+    document.querySelectorAll(".word-chip").forEach(c => c.disabled = true);
+  }
+
+  recordResult(q.id, isCorrect);
+  showExplanation(q, isCorrect);
+}
+
+function recordResult(id, isCorrect) {
+  if (isCorrect) {
+    sessionCorrect++;
+    if (!progress.mastered.includes(id)) progress.mastered.push(id);
+    progress.wrong = progress.wrong.filter(item => item !== id);
+  } else {
+    if (!progress.wrong.includes(id)) progress.wrong.push(id);
+  }
+  saveProgress();
+}
+
+function showExplanation(q, isCorrect) {
+  const expBox = document.getElementById("explanation-box");
+  const header = document.getElementById("exp-header");
+  const ja = document.getElementById("exp-ja");
+  const en = document.getElementById("exp-en");
+
+  expBox.className = "explanation show " + (isCorrect ? "is-correct" : "is-wrong");
+  if (isCorrect) {
+    header.textContent = "⭕ 正解！ (Correct!)";
+    header.style.color = "var(--correct)";
+  } else {
+    const ansText = q.type === "choice"
+      ? `${q.ans + 1}. ${q.choices[q.ans]}`
+      : `${q.words.join(" ")} （★：${q.words[q.starIndex]}）`;
+    header.textContent = `❌ 残念！正解は「${ansText}」`;
+    header.style.color = "var(--wrong)";
+  }
+  ja.textContent = "🇯🇵 " + q.ja;
+  en.textContent = "🇺🇸 " + q.en;
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex < currentQueue.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("quiz-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.remove("hidden");
+
+  const total = currentQueue.length;
+  const pct = Math.round((sessionCorrect / total) * 100);
+  document.getElementById("result-score").textContent = `スコア：${sessionCorrect} / ${total} 問正解（${pct}%）`;
+
+  const wrongCount = progress.wrong.length;
+  const retryBtn = document.getElementById("btn-result-retry");
+  if (wrongCount > 0) {
+    document.getElementById("result-msg").textContent = `現在、復習リストに ${wrongCount} 問残っています。ゼロになるまで繰り返しましょう！`;
+    retryBtn.classList.remove("hidden");
+    retryBtn.textContent = `間違えた ${wrongCount} 問を復習する`;
+  } else {
+    document.getElementById("result-msg").textContent = "素晴らしい！現在間違えた問題は 0 問です。本番もこの調子で合格しましょう🍀";
+    retryBtn.classList.add("hidden");
+  }
+}
+
+updateHomeStats();
+</script>
+</body>
+</html>
